@@ -6,6 +6,44 @@ A small page for running the LILA support queue on Monday morning. It ranks the 
 
 **Source:** https://github.com/wbrBarry/lila-monday-queue
 
+## How to use
+
+The page opens on the scenario date, Mon 2026-10-05, with the 12 sample tickets already ranked.
+
+### Date
+- **Today** starts at 2026-10-05. Pick another date to see deadlines move: on 2026-10-06, Tom's carrier claim becomes due today.
+- **Reset to 2026-10-05** goes back. The date is not saved, so the page always opens on 2026-10-05.
+
+### Data
+- The built-in sample is the same as `tickets.csv`.
+- **Load CSV** opens any file with the same columns. Column order and capital letters don't matter. Extra columns are ignored by the rules but shown in the ticket panel.
+- If a file has problems, they are listed (by row where possible) and the current data stays loaded.
+- An uploaded file stays loaded after a refresh. **Restore sample data** switches back.
+- `tests/fixtures/test_ticket.csv` holds 37 edge-case tickets: boundary dates, messy capitals, Excel line endings, misleading wording. Its `test_case` column says what should happen for each ticket. Load it to try them.
+
+### The queue
+- Tickets are sorted by what needs attention first under the house rules: 1 Deadline, 2 Reply overdue, 3 Stalled, 4 Reply due today, 5 Waiting on others, 6 Nothing due now.
+- Each row shows its reasons and the next step.
+- Tickets from the same customer sit together, marked "↳ with T-109".
+- The line above the queue counts deadlines, overdue replies, replies due today and stalled tickets.
+
+### Working a ticket
+Click a row to open its panel:
+- **Status:** change it here. `closed` moves the ticket to the Closed section at the bottom.
+- **Log reply sent today:** records that we replied, which stops the reply clock.
+- **Notes:** add a note. It is saved with the date and time. A note that says "claim filed" clears a carrier-claim deadline.
+- **Why it is here:** every reason in full, with its next step.
+
+Changes are saved in this browser and survive a refresh. **Clear my changes** resets them for the data currently loaded.
+
+### Extra feature: Patterns
+The Patterns panel shows what open tickets have in common:
+- **Shared symptoms:** a problem reported by two or more customers, with firmware versions and ticket links. **Details** adds countries, delivery dates and how many tickets on other firmware don't report it. In the sample, three customers on 2.4.1 report the cycle stopping mid-run.
+- **Draft escalation:** writes a plain-text summary for the firmware team, ready to copy.
+- **Same customer:** customers with more than one open ticket.
+
+Why: a support person reads tickets one at a time. Seeing that three customers share a problem turns three separate replies into one fix.
+
 ## Run locally
 
 - Double-click `index.html`. It works over `file://` with no server.
@@ -33,7 +71,7 @@ $env:TZ = "America/Vancouver"; node --test (Get-ChildItem tests\*.test.js).FullN
 $env:TZ = "Asia/Shanghai";     node --test (Get-ChildItem tests\*.test.js).FullName
 ```
 
-`tests/fixtures/test_ticket.csv` holds 37 edge-case tickets. Each row's `test_case` column says what should happen with Today = 2026-10-05, and `tests/edge-cases.test.js` checks them. You can also open it in the page with Load CSV.
+`tests/edge-cases.test.js` checks the 37 tickets in `tests/fixtures/test_ticket.csv` against each row's `test_case` note (Today = 2026-10-05).
 
 ## Where things live
 
@@ -69,3 +107,9 @@ Smaller choices made while building:
 - Shipping damage is not in the Patterns panel, which is for firmware symptoms. The claim deadline already covers it.
 - Re-uploading the same file (even with different line endings) finds the same saved changes, because the data set id is a hash of the normalised text.
 - In the escalation draft, issues longer than 60 characters are cut at the last sentence that fits and end with " ...".
+
+## What I'd build next
+
+1. A shared database fed by the helpdesk and shop, replacing the sample file and fixed date, so everyone works from today's real tickets and sees each other's changes on any device.
+2. Sign-in and a change history with undo, so every status change has a name on it and mistakes can be reversed.
+3. A cleaner layout, shaped by what people actually scan first.
