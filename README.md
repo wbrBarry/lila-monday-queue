@@ -2,7 +2,9 @@
 
 A small page for running the LILA support queue on Monday morning. It ranks the open tickets using the house rules, gives the reason for every ticket, lets you change a ticket's status and add notes (saved in this browser), and shows patterns across tickets.
 
-**Live link:** _add the GitHub Pages URL here after publishing_ (for example `https://<user>.github.io/<repo>/`)
+**Live link:** https://wbrbarry.github.io/lila-monday-queue/
+
+**Source:** https://github.com/wbrBarry/lila-monday-queue
 
 ## Run locally
 
