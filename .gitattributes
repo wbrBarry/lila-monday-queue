@@ -1,0 +1,2 @@
+# Keep the edge-case fixture byte-for-byte: it tests Excel-style CRLF rows with LF inside a quoted cell.
+tests/fixtures/test_ticket.csv -text
