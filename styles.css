@@ -1,0 +1,189 @@
+:root {
+  --text: #1d2330;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --accent: #2457c5;
+
+  /* Tier colours (badges also carry text, not colour alone) */
+  --tier1: #c62828;
+  --tier2: #e8710a;
+  --tier3: #b58900;
+  --tier4: #1e66d0;
+  --tier5: #6b7280;
+  --tier6: #b8bec9;
+
+  /* Detail panel width; the header, banner and main get the same right margin while it is open. */
+  --detail-width: 400px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button, input, select, textarea { font: inherit; }
+
+button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+
+/* ---------- Header ---------- */
+.header {
+  padding: 12px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.header h1 { margin: 0 0 8px; font-size: 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; }
+.file-button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.file-button input { display: none; }
+.source { margin: 8px 0 0; color: var(--muted); }
+
+main { padding: 12px 24px 48px; }
+
+/* ---------- Banner ---------- */
+.banner {
+  margin: 12px 24px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.banner.error { background: #fdecea; border: 1px solid #f5c2bd; }
+.banner.warning { background: #fff7e0; border: 1px solid #f0d98c; }
+.banner ul { margin: 4px 0 0; padding-left: 20px; }
+
+/* ---------- Summary ---------- */
+.summary { margin: 0 0 12px; font-weight: 600; }
+.summary span { margin-right: 4px; }
+
+/* ---------- Patterns panel ---------- */
+.panel {
+  margin-bottom: 12px;
+  padding: 8px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.panel h2 { margin: 0 0 2px; font-size: 14px; }
+/* One line per group; details and the draft open underneath. */
+.pattern-line { margin: 2px 0; }
+.pattern-details { margin: 0 0 4px 16px; color: var(--muted); }
+.pattern textarea { width: 100%; height: 190px; margin: 4px 0; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.small { margin-left: 6px; padding: 0 8px; font-size: 12px; }
+.link {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ---------- Queue table ---------- */
+.queue {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--line);
+  table-layout: fixed;
+}
+.queue th, .queue td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.queue th { background: #eef0f4; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.queue th:nth-child(1) { width: 36px; }
+.queue th:nth-child(2) { width: 64px; }
+.queue th:nth-child(3) { width: 120px; }
+.queue th:nth-child(5) { width: 120px; }
+.queue th:nth-child(6) { width: 130px; }
+.queue th:nth-child(7) { width: 22%; }
+.queue th:nth-child(8) { width: 18%; }
+.queue tbody tr { cursor: pointer; }
+.queue tbody tr:hover { background: #f2f5fb; }
+.queue tbody tr.selected { background: #e7eefc; }
+.group-note { color: var(--muted); font-size: 12px; }
+.issue { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.selected .issue { white-space: normal; }
+
+/* Detail panel open: hide Next step (the panel shows it) and narrow Reasons so Issue keeps ~180px or more. */
+.detail-open .queue th:nth-child(8),
+.detail-open .queue td:nth-child(8) { display: none; }
+.detail-open .queue th:nth-child(5) { width: 104px; }
+.detail-open .queue th:nth-child(7) { width: 150px; }
+
+/* ---------- Badges and reason chips ---------- */
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tier-1 { background: var(--tier1); }
+.tier-2 { background: var(--tier2); }
+.tier-3 { background: var(--tier3); }
+.tier-4 { background: var(--tier4); }
+.tier-5 { background: var(--tier5); }
+.tier-6 { background: var(--tier6); color: var(--text); }
+.tier-info { background: #eef0f4; color: var(--muted); }
+.tier-red { background: #fdecea; color: var(--tier1); border: 1px solid #f5c2bd; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- Detail panel ---------- */
+.detail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(var(--detail-width), 100%);
+  overflow-y: auto;
+  padding: 16px 20px;
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+}
+/* Make room for the panel so the queue stays readable beside it. */
+.detail-open .header,
+.detail-open #banner,
+.detail-open main { margin-right: var(--detail-width); }
+.detail-head { display: flex; justify-content: space-between; align-items: center; }
+.detail h2 { margin: 0; font-size: 18px; }
+.detail h3 { margin: 16px 0 6px; font-size: 14px; }
+.fields { width: 100%; border-collapse: collapse; }
+.fields th { width: 130px; color: var(--muted); font-weight: normal; text-align: left; vertical-align: top; padding: 2px 8px 2px 0; }
+.fields td { padding: 2px 0; }
+.changed { color: var(--muted); font-size: 12px; }
+.reason { margin: 0 0 8px; }
+.reason .next { color: var(--muted); }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.note { margin: 0 0 8px; padding: 6px 8px; background: var(--bg); border-radius: 6px; white-space: pre-wrap; }
+.note-meta { display: block; color: var(--muted); font-size: 12px; }
+.detail textarea { width: 100%; height: 70px; }
+
+/* ---------- Closed section ---------- */
+.closed { margin-top: 16px; }
+.closed summary { cursor: pointer; font-weight: 600; }
+.closed ul { margin: 8px 0; padding-left: 20px; }

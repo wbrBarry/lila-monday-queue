@@ -1,0 +1,41 @@
+﻿Ticket_ID,Customer,Status,Issue,Opened,Delivered, Firmware ,Country,Last_Reply_From,Last_Reply_Date,Notes,Test_Case
+E-01,Ava Thompson,open,Box was crushed in transit and the lid is cracked.,2026-10-02,2026-09-21,2.4.1,US,customer,2026-10-02,,"Claim deadline is today (Sep 21 + 14). Expect tier 1, 'Carrier claim due today'."
+E-02,Ben Carter,waiting on us,Arrived damaged. The bucket is cracked.,2026-09-16,2026-09-15,2.4.0,CA,customer,2026-09-16,,"Claim deadline missed on Sep 29. Expect tier 1 at the very top, 'missed'."
+E-03,Chloé Dubois,open,Outer box crushed on delivery. Unit seems fine but I want it on record.,2026-10-04,2026-09-28,2.4.1,CA,customer,2026-10-04,,Claim deadline exactly 7 days away (Oct 12). Expect tier 1 (boundary is included). Accented name.
+E-04,Dev Patel,open,"Box arrived crushed, one corner dented.",2026-10-05,2026-09-29,2.4.1,US,customer,2026-10-05,,"Claim deadline 8 days away (Oct 13), just outside the warning window. Customer wrote today. Expect no claim flag, 'Reply due Tue Oct 6'."
+E-05,Emma Larsen,waiting on us,Lid cracked on arrival. Photos attached.,2026-09-26,2026-09-25,2.3.0,US,customer,2026-09-26,"Carrier claim filed 2026-09-30, ref A-1234.","Claim already filed according to the CSV note. Expect NO claim deadline, only an overdue reply."
+E-06,Farid Haddad,open,Lid hinge cracked after two months of daily use.,2026-10-01,2026-07-15,2.4.0,CA,customer,2026-10-01,,"Product defect, not shipping damage. Expect warranty handling and an overdue reply, NOT a carrier-claim deadline."
+E-07,Hana Sato,open,"Not for us. I'd like a refund, please send a return label.",2026-10-05,2026-09-05,2.4.1,CA,customer,2026-10-05,,"Refund asked on day 30. Window closes today. Expect tier 1, 'closes today'."
+E-08,Ivan Petrov,open,"Want a refund, it's too loud at night.",2026-10-05,2026-09-04,2.4.1,US,customer,2026-10-05,,"Refund asked on day 31. Expect 'Past refund window', reply due tomorrow."
+E-09,Julia Rossi,waiting on customer,"Requesting a refund, the smell is too strong for our apartment.",2026-09-30,2026-09-08,2.4.0,CA,us,2026-10-01,Return label sent Oct 1.,"Label already sent, waiting on the customer to ship. Window closes Oct 8. Expect tier 1 reminder."
+E-10,Kofi Mensah,open,"I don't want a refund, I just want a replacement filter.",2026-10-01,2026-09-08,2.4.0,US,customer,2026-10-01,,"Says he does NOT want a refund. Expect overdue reply only, no refund deadline."
+E-11,Lucia Gómez,open,This isn't working for us. I want my money back.,2026-10-02,2026-09-10,2.4.1,US,customer,2026-10-02,,Refund request without the word 'refund'. Window closes Oct 10. Expect tier 1 refund deadline.
+E-12,Mateo Silva,waiting on warehouse,Sent it back for a refund last week.,2026-09-10,2026-08-20,2.3.0,CA,us,2026-09-28,Tracking shows it reached the warehouse Sep 25. Refund on hold.,Asked inside the window. Expect 'Refund on hold' (rule 4) and Stalled (7 days).
+E-13,Nina Kowalski,open,How do I empty the bin?,2026-10-05,2026-09-30,2.4.1,CA,customer,2026-10-05,,"Customer wrote today. Expect 'Reply due Tue Oct 6', tier 6."
+E-14,Omar Farouk,Closed,"Thanks, the reset worked. You can close this.",2026-10-01,2026-09-02,2.4.0,US,customer,2026-10-03,,"Status written as 'Closed' (capital C). Expect it in the Closed section, not the queue."
+E-15,Paula Mendes,Waiting on warehouse,Replacement unit requested. Any update?,2026-09-20,2026-08-28,2.3.0,US,us,2026-09-25,Replacement not allocated yet.,Status written as 'Waiting on warehouse' (capital W). No update for 10 days. Expect Stalled.
+E-16,Quinn Murphy,waiting on customer,Here are the photos you asked for. What happens next?,2026-09-22,2026-09-18,2.4.0,CA,customer,2026-09-29,,Customer replied but the status was never updated. Expect an overdue reply (6 days).
+E-17,Rosa Lin,waiting on customer,Asked for the serial number.,2026-09-15,2026-09-01,2.4.0,US,us,2026-09-20,,Ball is in the customer's court. Expect nothing due from us.
+E-18,Sam O'Brien,escalated,Unit trips the breaker when the dryer starts.,2026-10-01,2026-09-14,2.4.1,CA,customer,2026-10-01,,Unknown status 'escalated'. Expect an overdue reply and 'escalated' offered in the status list. Apostrophe in name.
+E-19,Tara Nguyen,open,Order confirmation question.,2026-10-07,2026-10-06,2.4.1,US,customer,2026-10-08,,Dates are after 'today' (bad data). Expect no crash.
+E-20,Uma Iyer,open,"Long story: we set it up on Sep 30, ran two cycles, and both times it stopped at ""Drying"" with the amber light on.
+We tried unplugging it for 10 minutes, a different outlet, and checking the firmware (it says 2.4.1). Same result every time, so we've stopped using it for now.",2026-10-02,2026-09-29,2.4.1,CA,customer,2026-10-02,,"Long issue with a line break, commas and quotes. Expect reply due today, and membership in the cycle-stops and amber patterns."
+E-21,Victor Huang,waiting on us,Replacement part ordered.,2026-09-25,2026-09-10,2.4.0,CA,us,2026-10-01,,"Our last update was 4 days ago, one day under the stalled limit. Expect nothing due."
+E-22,Wendy Brooks,waiting on us,Is the replacement on its way? We were told it ships this week.,2026-09-24,2026-09-03,2.3.0,US,us,2026-09-30,,Our last update was exactly 5 days ago. Expect Stalled.
+E-23,Xavier Ruiz,waiting on engineering,Firmware update failed and the unit won't boot.,2026-09-26,2026-09-12,2.4.1,US,us,2026-09-28,Sent logs to firmware team.,"Waiting on engineering, 7 days without an update. Expect Stalled."
+E-24,Yara Haddad,open,Was promised a call back by Oct 2.,2026-09-27,2026-09-19,2.4.0,CA,us,2026-09-27,,Promised date has passed. Expect 'Promise passed'.
+E-25,Zoë Brontë,waiting on us,Agent promised an update by October 1st.,2026-09-29,2026-09-11,2.4.1,US,us,2026-10-02,,"Full month name with 'st'. Promise passed, but our last update was only 3 days ago. Expect 'Promise passed'."
+E-26,Aiden Clarke,waiting on us,You said you'd ship the replacement by Sep 30.,2026-09-26,2026-09-05,2.3.0,CA,us,2026-10-02,,Promise written without the word 'promised'. Expect 'Promise passed' (Sep 30).
+E-27,Leo Wagner,open,Cycle stops after about 20 minutes.,2026-10-01,2026-09-16,2.4.1,US,customer,2026-10-01,,"Same customer as E-28 (different capitals). Expect an overdue reply, grouped with E-28."
+E-28,LEO WAGNER,open,Following up on my last message.,2026-10-03,2026-09-16,2.4.1,US,customer,2026-10-03,,Same customer as E-27. Expect grouped with E-27 and 'Repeat contact'.
+E-29,Leo Wagner,closed,"Setup question, answered.",2026-09-17,2026-09-16,2.4.1,US,us,2026-09-18,,"Closed ticket from the same customer. Expect it only in the Closed section, and not counted as 'same customer'."
+E-30,Mia Fischer,open,Stopped mid-cycle twice this week.,2026-10-02,2026-09-21,2.4.1,CA,customer,2026-10-02,,Cycle stops on 2.4.1.
+E-31,Noah Kim,open,"Pauses for hours, then resumes on its own.",2026-10-03,2026-09-23,2.10.0,US,customer,2026-10-03,,Cycle stops on firmware 2.10.0. Version sorting: 2.10.0 is newer than 2.4.1.
+E-32,Olivia Park,open,Can’t connect to Wi-Fi after we changed routers.,2026-10-04,2026-09-24,2.4.1,CA,customer,2026-10-04,,Curly apostrophe. Wi-Fi pattern.
+E-33,Pedro Alves,open,WiFi keeps dropping overnight.,2026-10-03,2026-09-25,2.4.1-beta,US,customer,2026-10-03,,"Wi-Fi pattern, written 'WiFi'. Unusual firmware string '2.4.1-beta'."
+E-34,Quentin Roy,open,"Amber light flashing, no other issues.",2026-10-01,2026-09-20,2.4.0,CA,customer,2026-10-01,,Amber pattern.
+E-35,"Smith, John",open,<img src=x onerror=alert(1)> Testing <b>bold</b> text.,2026-10-02,2026-09-22,2.4.0,US,customer,2026-10-02,"Note with a comma, and ""quotes"".","Comma inside the name. HTML in the issue must show as plain text, never run."
+E-36,王小明,open,设备晚上有噪音 (noise at night).,2026-10-04,2026-09-26,2.4.0,,customer,2026-10-04,,Chinese name and text. Empty country.
+VIP-7,Sienna Ford,open,"Loves it, wants to buy two more for the office.",2026-10-03,2026-09-12,2.4.0,CA,customer,2026-10-03,,"Ticket id in a different format. Sales request, expect last among 'Reply due today'."
+
+
