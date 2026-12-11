@@ -3,7 +3,7 @@
 // Ticket data is only ever written with textContent (via el()), never innerHTML.
 (function (MQ) {
   "use strict";
-  const { config, dates, csv, rules, patterns, storage, sample } = MQ;
+  const { config, dates, csv, rules, patterns, email, storage, sample } = MQ;
 
   const state = {
     csvText: "",
@@ -16,6 +16,7 @@
     selectedId: null,
     openDraft: null,              // id of the symptom group whose escalation draft is open
     expandedPatterns: {},         // { [symptomGroupId]: true } for groups showing full details
+    emailDraft: null,             // while the "Draft email" box is open: { ticketId, ticketIds, to, subject, body, opened, error }
     storageOk: true,
     messages: []                  // banner messages: { type: "error" | "warning", text, items }
   };
@@ -55,6 +56,7 @@
     state.changes = storage.loadChanges(state.datasetId);
     state.selectedId = null;
     state.openDraft = null;
+    state.emailDraft = null;
     storage.saveActiveCsv(isSample ? null : { text, name });
     return true;
   }
@@ -121,12 +123,14 @@
   }
 
   function selectTicket(ticketId) {
+    if (state.emailDraft && state.emailDraft.ticketId !== ticketId) state.emailDraft = null;
     state.selectedId = ticketId;
     render();
   }
 
   function closeDetail() {
     state.selectedId = null;
+    state.emailDraft = null;
     render();
   }
 
@@ -136,11 +140,16 @@
     render();
   }
 
-  // "Log reply sent today": our reply is now the latest message.
-  function onLogReply(ticketId) {
+  // Our reply is now the latest message, which stops the reply clock (house rule 1).
+  function logReply(ticketId) {
     const change = changeFor(ticketId);
     change.lastReplyFrom = "us";
     change.lastReplyDate = state.today;
+  }
+
+  // "Log reply sent today"
+  function onLogReply(ticketId) {
+    logReply(ticketId);
     saveChanges();
     render();
   }
@@ -148,6 +157,52 @@
   function onSaveNote(ticketId, text) {
     if (!text.trim()) return;
     changeFor(ticketId).notes.push({ text: text.trim(), at: noteTimestamp() });
+    saveChanges();
+    render();
+  }
+
+  // One draft answers all of the customer's open tickets. It is written once when the box opens,
+  // so later re-renders keep the user's edits.
+  function toggleEmailDraft(item, queue) {
+    const isOpen = state.emailDraft && state.emailDraft.ticketId === item.ticket.ticket_id;
+    if (isOpen) {
+      state.emailDraft = null;
+    } else {
+      const items = queue.filter((q) => patterns.customerKey(q.ticket) === patterns.customerKey(item.ticket));
+      state.emailDraft = Object.assign({
+        ticketId: item.ticket.ticket_id,
+        ticketIds: items.map((q) => q.ticket.ticket_id).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+        to: "",
+        opened: false,
+        error: ""
+      }, email.draftReply(items, config));
+    }
+    render();
+  }
+
+  // Opens Outlook.com with the (edited) draft filled in; the user presses Send there, then "Mark as sent".
+  function onSendEmail() {
+    const draft = state.emailDraft;
+    if (!email.isEmailAddress(draft.to)) {
+      draft.error = "Enter the customer's email address.";
+      render();
+      return;
+    }
+    draft.error = "";
+    window.open(email.outlookComposeUrl(draft.to.trim(), draft), "_blank", "noopener");
+    draft.opened = true;
+    render();
+  }
+
+  // The page cannot see Outlook, so the user confirms the send. Every ticket the reply covered
+  // gets a note and a logged reply.
+  function onMarkSent() {
+    const draft = state.emailDraft;
+    draft.ticketIds.forEach((id) => {
+      changeFor(id).notes.push({ text: email.sentNote(draft.to, draft.subject), at: noteTimestamp() });
+      logReply(id);
+    });
+    state.emailDraft = null;
     saveChanges();
     render();
   }
@@ -351,7 +406,8 @@
       el("h2", {}, [ticket.ticket_id + " · " + ticket.customer]),
       el("button", { type: "button", onclick: closeDetail }, ["Close"])
     ]));
-    panel.appendChild(renderActions(ticket));
+    panel.appendChild(renderActions(ticket, item, queue));
+    if (item && state.emailDraft && state.emailDraft.ticketId === ticket.ticket_id) panel.appendChild(renderEmailDraft());
     panel.appendChild(el("h3", {}, ["Why it is here"]));
     panel.appendChild(item ? renderReasons(item) : el("p", {}, ["Closed. Change the status to put it back in the queue."]));
     panel.appendChild(el("h3", {}, ["Ticket"]));
@@ -360,12 +416,41 @@
     panel.appendChild(renderNotes(ticket));
   }
 
-  function renderActions(ticket) {
+  // item is the ticket's queue entry; closed tickets have none, so they get no "Draft email" button.
+  function renderActions(ticket, item, queue) {
     const select = el("select", { onchange: (e) => onStatusChange(ticket.ticket_id, e.target.value) },
       statusOptions(ticket.status).map((s) => el("option", { value: s, selected: s === ticket.status }, [s])));
+    const draftOpen = Boolean(state.emailDraft) && state.emailDraft.ticketId === ticket.ticket_id;
     return el("div", { className: "actions" }, [
       el("label", {}, ["Status ", select]),
-      el("button", { type: "button", onclick: () => onLogReply(ticket.ticket_id) }, ["Log reply sent today"])
+      el("button", { type: "button", onclick: () => onLogReply(ticket.ticket_id) }, ["Log reply sent today"]),
+      item ? el("button", { type: "button", ariaExpanded: String(draftOpen), onclick: () => toggleEmailDraft(item, queue) },
+        [draftOpen ? "Hide email" : "Draft email"]) : null
+    ]);
+  }
+
+  // Editable To, subject and body; edits go straight into state (no re-render, so the cursor stays put).
+  function renderEmailDraft() {
+    const draft = state.emailDraft;
+    const to = el("input", { type: "email", value: draft.to, placeholder: "customer@example.com", oninput: (e) => { draft.to = e.target.value; } });
+    const subject = el("input", { type: "text", value: draft.subject, oninput: (e) => { draft.subject = e.target.value; } });
+    const body = el("textarea", { value: draft.body, oninput: (e) => { draft.body = e.target.value; } });
+    const copy = el("button", { type: "button" }, ["Copy"]);
+    copy.onclick = () => onCopy(body, copy);
+    const covers = draft.ticketIds.length > 1 ? "One reply for " + draft.ticketIds.join(", ") + ". " : "";
+    return el("div", { className: "email-draft" }, [
+      el("label", {}, ["To", to]),
+      draft.error ? el("p", { className: "error", role: "alert" }, [draft.error]) : null,
+      el("label", {}, ["Subject", subject]),
+      el("label", {}, ["Body", body]),
+      el("p", { className: "hint" }, ["Do the next step before sending, e.g. file the claim or send the label."]),
+      el("div", { className: "actions" }, [
+        el("button", { type: "button", onclick: onSendEmail }, ["Send via Outlook.com"]),
+        draft.opened ? el("button", { type: "button", onclick: onMarkSent }, ["Mark as sent"]) : null,
+        copy
+      ]),
+      el("p", { className: "hint" }, [covers + "Send via Outlook.com opens a new tab with this email filled in. " +
+        "Press Send there, then Mark as sent to log it."])
     ]);
   }
 

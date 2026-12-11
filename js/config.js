@@ -31,10 +31,14 @@
     },
 
     // Firmware symptoms only. Shipping damage is not listed: the claim deadline covers it.
+    // reply: the customer-facing line "Draft email" uses for a ticket with this symptom.
     SYMPTOMS: [
-      { id: "cycle-stops",     label: "Cycle stops or pauses mid-run", pattern: /\bstops?\b|\bstopp(ed|ing)\b|\bpaus(e|es|ed|ing)\b|mid-cycle|halfway/i },
-      { id: "amber-light",     label: "Amber light blinking",          pattern: /\bamber\b/i },
-      { id: "wifi-setup",      label: "Wi-Fi or setup problem",        pattern: /wi-?fi|cannot connect|can't connect/i }
+      { id: "cycle-stops",     label: "Cycle stops or pauses mid-run", pattern: /\bstops?\b|\bstopp(ed|ing)\b|\bpaus(e|es|ed|ing)\b|mid-cycle|halfway/i,
+        reply: "I'm sorry your unit is stopping partway through its cycle. We're looking into the cause now and will update you as soon as we know more." },
+      { id: "amber-light",     label: "Amber light blinking",          pattern: /\bamber\b/i,
+        reply: "Thanks for telling us about the amber light. If the unit is still running normally, it's safe to keep using it while we look into what the light means." },
+      { id: "wifi-setup",      label: "Wi-Fi or setup problem",        pattern: /wi-?fi|cannot connect|can't connect/i,
+        reply: "I'm sorry you're having trouble getting connected. I'll send you step-by-step Wi-Fi setup instructions, and if a call would be easier, just reply with a time that suits you." }
     ]
   };
 

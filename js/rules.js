@@ -64,7 +64,7 @@
     let text = "Carrier claim must be filed by " + when + " (" + plural(left, "day") + " left)";
     if (left === 0) text = "Carrier claim due today";
     if (left < 0) text = "Claim deadline missed on " + when + ". Tell the manager.";
-    return reason("CLAIM_DEADLINE", 1, "Claim deadline", text, "File the carrier claim with the customer's photos.", { daysLeft: left });
+    return reason("CLAIM_DEADLINE", 1, "Claim deadline", text, "File the carrier claim with the customer's photos.", { daysLeft: left, date: deadline });
   }
 
   // The issue asks for a refund, unless the customer says they do not want one.
@@ -86,7 +86,7 @@
     if (dates.parseDate(t.opened) > end || left < 0 || left > config.DEADLINE_WARNING_DAYS) return null;
     const text = "Refund window closes " + dates.formatShort(end) + " (" + (left === 0 ? "today" : plural(left, "day") + " left") + ")";
     return reason("REFUND_WINDOW_CLOSING", 1, "Refund window closing", text,
-      "Send the return label now so the return is under way before the window closes.", { daysLeft: left });
+      "Send the return label now so the return is under way before the window closes.", { daysLeft: left, date: end });
   }
 
   // House rule 2: after the window, warranty covers repair or replacement; only a manager can approve a refund.
@@ -96,7 +96,7 @@
     if (dates.parseDate(t.opened) <= end) return null;
     const text = "Refund asked for after the " + config.REFUND_WINDOW_DAYS + "-day window (ended " + dates.formatShort(end) +
       "). Warranty covers repair or replacement. Only a manager can approve a refund.";
-    return reason("PAST_REFUND_WINDOW", null, "Past refund window", text, "", { tone: "red" });
+    return reason("PAST_REFUND_WINDOW", null, "Past refund window", text, "", { tone: "red", date: end });
   }
 
   // House rule 4: a refund is paid only after the warehouse confirms the returned unit arrived.
@@ -139,7 +139,7 @@
     const promised = dates.fromYmd(year, dates.monthNumber(match[1]), Number(match[2]));
     if (!(promised < today)) return null;
     return reason("PROMISE_PASSED", 3, "Promise passed", "We promised " + dates.formatShort(promised) + ". That date has passed.",
-      "Tell the customer where things stand and give a new date.");
+      "Tell the customer where things stand and give a new date.", { date: promised });
   }
 
   function repeatContact(t, today, config) {

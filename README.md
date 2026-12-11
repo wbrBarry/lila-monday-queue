@@ -1,6 +1,6 @@
 # LILA Monday Queue
 
-A small page for running the LILA support queue on Monday morning. It ranks the open tickets using the house rules, gives the reason for every ticket, lets you change a ticket's status and add notes (saved in this browser), and shows patterns across tickets.
+A small page for running the LILA support queue on Monday morning. It ranks the open tickets using the house rules, gives the reason for every ticket, lets you change a ticket's status and add notes (saved in this browser), drafts a reply email for each customer, and shows patterns across tickets.
 
 **Live link:** https://wbrbarry.github.io/lila-monday-queue/
 
@@ -33,6 +33,12 @@ Click a row to open its panel:
 - **Log reply sent today:** records that we replied, which stops the reply clock.
 - **Notes:** add a note. It is saved with the date and time. A note that says "claim filed" clears a carrier-claim deadline.
 - **Why it is here:** every reason in full, with its next step.
+- **Draft email:** writes a reply to the customer from the ticket's reasons and the house rules. For example: an apology when the reply is late, the carrier claim, the refund window end date, warranty repair instead of a refund, or a line for each reported symptom.
+  - **One reply per customer:** a customer with more than one open ticket gets one reply covering all of them (Maya: T-101 and T-109), with each paragraph only once.
+  - **Sending:** type the customer's address in **To**, edit the text if you like, then press **Send via Outlook.com**. This opens Outlook.com in a new tab with the email filled in; press Send there (you need to be signed in).
+  - **Logging:** back on the page, press **Mark as sent**. Every ticket the reply covered gets a note (`Email sent to <address>: "<subject>"`) and a logged reply, so the reply clock stops.
+  - **Copy** puts the text on the clipboard instead.
+  - Do the ticket's next step (file the claim, send the label) before sending. Closed tickets have no draft.
 
 Changes are saved in this browser and survive a refresh. **Clear my changes** resets them for the data currently loaded.
 
@@ -71,15 +77,16 @@ $env:TZ = "America/Vancouver"; node --test (Get-ChildItem tests\*.test.js).FullN
 $env:TZ = "Asia/Shanghai";     node --test (Get-ChildItem tests\*.test.js).FullName
 ```
 
-`tests/edge-cases.test.js` checks the 37 tickets in `tests/fixtures/test_ticket.csv` against each row's `test_case` note (Today = 2026-10-05).
+`tests/edge-cases.test.js` checks the 37 tickets in `tests/fixtures/test_ticket.csv` against each row's `test_case` note (Today = 2026-10-05). `tests/email.test.js` checks the drafted replies, the Outlook.com link and the "Mark as sent" log.
 
 ## Where things live
 
 | What | Where |
 |---|---|
-| House-rule numbers, default "today", keyword lists, symptoms | `js/config.js` |
+| House-rule numbers, default "today", keyword lists, symptoms (with their customer reply lines) | `js/config.js` |
 | Priority logic (reasons, tiers, sort order) | `js/rules.js`, one small function per reason |
 | Patterns panel and escalation draft | `js/patterns.js` |
+| "Draft email" text and the Outlook.com link | `js/email.js`, one small function per paragraph |
 | Date helpers (day numbers, business days) | `js/dates.js` |
 | CSV parsing and validation | `js/csv.js` |
 | Saving changes (localStorage) | `js/storage.js` |
@@ -107,6 +114,11 @@ Smaller choices made while building:
 - Shipping damage is not in the Patterns panel, which is for firmware symptoms. The claim deadline already covers it.
 - Re-uploading the same file (even with different line endings) finds the same saved changes, because the data set id is a hash of the normalised text.
 - In the escalation draft, issues longer than 60 characters are cut at the last sentence that fits and end with " ...".
+- The page has no server, so "Draft email" cannot send mail by itself. It opens a filled-in Outlook.com message instead, and you press Send. The page cannot see whether you did, so nothing is logged until you press **Mark as sent**.
+- The customer reply never names other customers, never promises a refund outside the 30-day window, and leaves internal wording ("Tell the manager") out. A missed promise gets a `[add the latest update and a new date]` placeholder to fill in.
+- Each symptom's customer line is the `reply` text in `config.SYMPTOMS`.
+- The "Email sent" note keeps only the address and subject, not the body. The rules read notes for keywords, so a combined reply saved on another ticket could otherwise add a reason to it (for example, "arrived damaged" starting a claim deadline).
+- The draft is written when you open it. If you then log a reply or change the status, press Hide email and Draft email again to rewrite it.
 
 ## What I'd build next
 
